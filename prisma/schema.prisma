@@ -1,0 +1,63 @@
+// prisma/schema.prisma
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma/client" // Recommended for v7
+}
+model User {
+  id           String     @id @default(uuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  createdAt    DateTime   @default(now())
+  orders       Order[]
+  cartItems    CartItem[]
+}
+
+model Product {
+  id          String     @id @default(uuid())
+  name        String
+  category    String
+  price       Float
+  mrp         Float
+  imageUrl    String
+  badge       String?
+  tags        String
+  description String
+  cartItems   CartItem[]
+}
+
+model CartItem {
+  id        String   @id @default(uuid())
+  userId    String
+  productId String
+  quantity  Int      @default(1)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+}
+
+model Order {
+  id              String      @id @default(uuid())
+  orderId         String      @unique
+  userId          String
+  totalAmount     Float
+  shippingAddress String
+  status          String      @default("Placed")
+  createdAt       DateTime    @default(now())
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items           OrderItem[]
+}
+
+model OrderItem {
+  id              String   @id @default(uuid())
+  orderId         String
+  productId       String
+  quantity        Int
+  priceAtPurchase Float
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}

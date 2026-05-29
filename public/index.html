@@ -1,0 +1,1127 @@
+cat > /mnt/user-data/outputs/voge-app.html << 'HTMLEOF'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOGE — Next-Gen Production Client Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { serif: ['Cormorant Garamond','serif'], sans: ['DM Sans','sans-serif'] },
+          colors: {
+            voge: {
+              bg: '#faf9f7', surface: '#ffffff', surface2: '#f4f2ee', surface3: '#ede9e2',
+              text: '#1c1917', muted: '#78716c', border: '#e7e3db',
+              gold: '#b5965a', goldLight: '#f5edd8', goldDark: '#8b6f3a'
+            }
+          },
+          letterSpacing: { widest: '.25em', editorial: '.5px' },
+          boxShadow: {
+            premium: '0 20px 40px -15px rgba(28,25,23,0.07)',
+            luxury: '0 30px 60px -20px rgba(181,150,90,0.1)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #faf9f7; color: #1c1917; -webkit-font-smoothing: antialiased; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #faf9f7; }
+    ::-webkit-scrollbar-thumb { background: #e7e3db; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #b5965a; }
+    @keyframes scanline { 0% { top: 0; } 100% { top: 100%; } }
+    .scanner-active .scan-line { animation: scanline 1.2s linear infinite; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+    .fade-up { animation: fadeUp 0.4s ease both; }
+    .card-anim { animation: fadeUp 0.35s ease both; }
+    .line-clamp-2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .size-selector button.active { background:#1c1917; color:#fff; border-color:#1c1917; }
+    .color-dot.active { outline: 2px solid #b5965a; outline-offset: 2px; }
+  </style>
+</head>
+<body class="font-sans antialiased text-voge-text bg-voge-bg min-h-screen flex flex-col">
+
+  <!-- Toast -->
+  <div id="voge-toast" class="fixed bottom-6 right-6 bg-voge-text text-white px-6 py-4 rounded shadow-xl z-[9999] transition-all duration-300 transform translate-y-8 opacity-0 pointer-events-none border-l-4 border-voge-gold font-medium text-sm flex items-center gap-3">
+    <span id="voge-toast-icon">✦</span>
+    <span id="voge-toast-text">Action processed</span>
+  </div>
+
+  <!-- Mobile Nav Overlay -->
+  <div id="mobile-nav-overlay" class="fixed inset-0 bg-black/50 z-40 hidden" onclick="closeMobileNav()"></div>
+  <div id="mobile-nav" class="fixed top-0 right-0 h-full w-72 bg-voge-surface border-l border-voge-border z-50 flex flex-col p-8 gap-6 transform translate-x-full transition-transform duration-300">
+    <div class="flex justify-between items-center">
+      <div class="font-serif text-2xl tracking-widest">VOGE<span class="text-voge-gold">.</span></div>
+      <button onclick="closeMobileNav()" class="p-2 text-voge-muted hover:text-voge-text">✕</button>
+    </div>
+    <nav class="flex flex-col gap-1 text-xs uppercase font-semibold tracking-wider mt-4">
+      <button onclick="closeMobileNav();switchRoute('home')" class="text-left px-3 py-3 rounded hover:bg-voge-surface2 text-voge-text">Home</button>
+      <button onclick="closeMobileNav();switchRoute('catalog')" class="text-left px-3 py-3 rounded hover:bg-voge-surface2 text-voge-muted hover:text-voge-text">Catalogue</button>
+      <button onclick="closeMobileNav();switchRoute('wishlist')" class="text-left px-3 py-3 rounded hover:bg-voge-surface2 text-voge-muted hover:text-voge-text">Wishlist</button>
+      <button onclick="closeMobileNav();switchRoute('orders')" class="text-left px-3 py-3 rounded hover:bg-voge-surface2 text-voge-muted hover:text-voge-text">Orders</button>
+      <button onclick="closeMobileNav();switchRoute('auth')" class="text-left px-3 py-3 rounded hover:bg-voge-surface2 text-voge-muted hover:text-voge-text">Account</button>
+    </nav>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-voge-surface border-b border-voge-border backdrop-blur-md bg-opacity-95 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <div class="text-2xl sm:text-3xl font-serif font-semibold tracking-[0.25em] cursor-pointer select-none transition-opacity hover:opacity-80" onclick="switchRoute('home')">
+        VOGE<span class="text-voge-gold">.</span>
+      </div>
+      <nav class="hidden md:flex items-center gap-1 font-medium text-xs uppercase tracking-wider">
+        <button id="nav-home" onclick="switchRoute('home')" class="px-4 py-2 rounded-md transition-all text-voge-text bg-voge-surface2 border border-voge-border">Home</button>
+        <button id="nav-catalog" onclick="switchRoute('catalog')" class="px-4 py-2 rounded-md transition-all text-voge-muted hover:text-voge-text hover:bg-voge-surface2">Catalogue</button>
+        <button id="nav-wishlist" onclick="switchRoute('wishlist')" class="px-4 py-2 rounded-md transition-all text-voge-muted hover:text-voge-text hover:bg-voge-surface2 flex items-center gap-1.5">
+          Wishlist <span id="wish-count-badge" class="bg-voge-surface3 px-1.5 py-0.5 rounded text-[10px]">0</span>
+        </button>
+        <button id="nav-orders" onclick="switchRoute('orders')" class="px-4 py-2 rounded-md transition-all text-voge-muted hover:text-voge-text hover:bg-voge-surface2">Orders</button>
+      </nav>
+      <div class="flex items-center gap-3">
+        <button onclick="switchRoute('cart')" class="relative flex items-center gap-2 px-4 py-2.5 rounded border border-voge-border bg-voge-surface text-xs font-semibold uppercase tracking-wider hover:bg-voge-surface2 transition-all group">
+          <svg class="w-4 h-4 text-voge-text group-hover:text-voge-gold transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+          <span class="hidden sm:inline">Bag</span>
+          <span id="global-cart-counter" class="ml-1 bg-voge-gold text-white font-bold text-[10px] w-5 h-5 rounded-full flex items-center justify-center">0</span>
+        </button>
+        <button onclick="switchRoute('auth')" class="p-2.5 rounded border border-voge-border bg-voge-surface hover:bg-voge-surface2 transition-all hidden sm:flex" title="Account">
+          <svg class="w-4 h-4 text-voge-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+        </button>
+        <button onclick="openMobileNav()" class="md:hidden p-2.5 rounded border border-voge-border bg-voge-surface hover:bg-voge-surface2 transition-all">
+          <svg class="w-4 h-4 text-voge-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow w-full">
+
+    <!-- HOME -->
+    <section id="view-home" class="voge-view max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col gap-16">
+      <!-- Hero -->
+      <div class="relative bg-voge-text text-white rounded-2xl overflow-hidden min-h-[520px] flex items-center p-8 sm:p-12 lg:p-16 shadow-luxury">
+        <div class="absolute inset-0 bg-cover bg-center opacity-20" style="background-image:url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1600&q=80')"></div>
+        <div class="absolute inset-0 bg-gradient-to-tr from-voge-text via-transparent to-transparent opacity-90"></div>
+        <div class="relative z-10 max-w-xl flex flex-col gap-6 items-start">
+          <span class="text-xs uppercase font-semibold tracking-[0.3em] text-voge-gold">Volume V / New Season</span>
+          <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-light leading-tight">Curated for the<br><span class="italic font-normal text-voge-goldLight">Discerning Individual</span></h1>
+          <p class="text-white/60 font-light text-sm sm:text-base leading-relaxed max-w-md">Premium outfits, home artifacts & lifestyle objects — engineered with intent, tailored for the minimalist collector.</p>
+          <div class="flex flex-wrap gap-4 mt-2">
+            <button onclick="switchRoute('catalog')" class="bg-voge-gold hover:bg-voge-goldDark text-white text-xs uppercase tracking-widest font-semibold px-6 py-3.5 rounded transition-all transform hover:-translate-y-0.5">Explore Catalog</button>
+            <button onclick="triggerVisualSearchAnchor()" class="bg-white/10 hover:bg-white/20 text-white text-xs uppercase tracking-widest font-semibold px-6 py-3.5 rounded backdrop-blur-sm transition-all">Visual Identity Search</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Quick-Links -->
+      <div class="flex flex-col gap-6">
+        <div class="flex justify-between items-baseline border-b border-voge-border pb-4">
+          <h2 class="font-serif text-3xl font-light tracking-wide">Shop by Category</h2>
+        </div>
+        <div id="home-category-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4"></div>
+      </div>
+
+      <!-- Visual Search -->
+      <div id="visual-search-anchor" class="bg-voge-surface border border-voge-border rounded-xl p-6 sm:p-8 transition-all duration-500">
+        <div class="max-w-2xl mx-auto text-center flex flex-col gap-4">
+          <div class="font-serif text-2xl font-medium">Search via Visual DNA</div>
+          <p class="text-voge-muted text-xs sm:text-sm">Drop an editorial image below. Our vision parser will match item patterns to catalog inventory.</p>
+          <div id="dropzone" class="border-2 border-dashed border-voge-border hover:border-voge-gold rounded-xl p-10 bg-voge-bg transition-all cursor-pointer flex flex-col items-center justify-center gap-3 relative overflow-hidden group">
+            <input type="file" id="visual-search-input" accept="image/*" class="hidden" onchange="executeVisualSearch(event)">
+            <div id="scan-line" class="absolute inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-voge-gold to-transparent opacity-0 pointer-events-none" style="top:0"></div>
+            <svg class="w-8 h-8 text-voge-muted group-hover:text-voge-gold transition-colors duration-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" onclick="document.getElementById('visual-search-input').click()">
+              <path d="M6 4h4M6 20h4M14 4h4M14 20h4M4 14V10M20 14V10M12 9v6m-3-3h6" stroke-linecap="round"></path>
+            </svg>
+            <div id="dropzone-text" class="text-xs uppercase font-semibold tracking-wider text-voge-text" onclick="document.getElementById('visual-search-input').click()">Click to upload catalog image blueprint</div>
+            <div class="text-[11px] text-voge-muted">Supports JPG, PNG, WebP up to 8MB</div>
+          </div>
+          <div id="visual-search-results" class="hidden flex flex-col gap-3 mt-2">
+            <div class="text-xs text-voge-muted text-left font-medium uppercase tracking-wider">Visual Match Results</div>
+            <div id="visual-results-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured -->
+      <div class="flex flex-col gap-8">
+        <div class="flex justify-between items-baseline border-b border-voge-border pb-4">
+          <h2 class="font-serif text-3xl font-light tracking-wide">Featured Artifacts</h2>
+          <button onclick="switchRoute('catalog')" class="text-xs uppercase font-bold text-voge-gold hover:text-voge-goldDark tracking-wider flex items-center gap-1">View All →</button>
+        </div>
+        <div id="home-featured-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      </div>
+
+      <!-- New Arrivals -->
+      <div class="flex flex-col gap-8">
+        <div class="flex justify-between items-baseline border-b border-voge-border pb-4">
+          <h2 class="font-serif text-3xl font-light tracking-wide">New Arrivals</h2>
+          <button onclick="setCatAndGo('New')" class="text-xs uppercase font-bold text-voge-gold hover:text-voge-goldDark tracking-wider flex items-center gap-1">View All →</button>
+        </div>
+        <div id="home-new-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      </div>
+
+      <!-- Banner strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-voge-text text-white rounded-xl p-8 flex flex-col gap-3 cursor-pointer hover:opacity-90 transition-opacity" onclick="setCatAndGo('Outfits')">
+          <div class="text-voge-gold text-xs uppercase tracking-widest font-semibold">New Season</div>
+          <div class="font-serif text-2xl font-light leading-tight">Outfits &<br>Ensembles</div>
+          <div class="text-xs text-white/60 mt-auto">Explore →</div>
+        </div>
+        <div class="bg-voge-goldLight border border-voge-gold/20 rounded-xl p-8 flex flex-col gap-3 cursor-pointer hover:opacity-90 transition-opacity" onclick="setCatAndGo('Furniture')">
+          <div class="text-voge-goldDark text-xs uppercase tracking-widest font-semibold">Signature</div>
+          <div class="font-serif text-2xl font-light leading-tight text-voge-text">Furniture &<br>Objects</div>
+          <div class="text-xs text-voge-muted mt-auto">Explore →</div>
+        </div>
+        <div class="bg-voge-surface2 border border-voge-border rounded-xl p-8 flex flex-col gap-3 cursor-pointer hover:border-voge-gold transition-all" onclick="setCatAndGo('Accessories')">
+          <div class="text-voge-gold text-xs uppercase tracking-widest font-semibold">Curated</div>
+          <div class="font-serif text-2xl font-light leading-tight text-voge-text">Accessories &<br>Lifestyle</div>
+          <div class="text-xs text-voge-muted mt-auto">Explore →</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATALOG -->
+    <section id="view-catalog" class="voge-view max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 hidden flex flex-col gap-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-voge-border pb-6">
+        <div>
+          <h1 class="font-serif text-3xl font-light tracking-wide">Collection Directory</h1>
+          <p class="text-voge-muted text-xs mt-1" id="catalog-count-label">Loading catalog…</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <input type="text" id="catalog-search" oninput="executePipelineFilter()" placeholder="Search directory..." class="bg-voge-surface text-voge-text border border-voge-border focus:border-voge-gold outline-none px-4 py-2 rounded text-xs w-full sm:w-64 font-medium tracking-wide transition-all">
+          <select id="catalog-sort" onchange="executePipelineFilter()" class="bg-voge-surface text-voge-text border border-voge-border outline-none px-3 py-2 rounded text-xs font-medium tracking-wide cursor-pointer focus:border-voge-gold">
+            <option value="featured">Featured Sequence</option>
+            <option value="price-asc">Price: Low → High</option>
+            <option value="price-desc">Price: High → Low</option>
+            <option value="name-asc">Alphabetical A–Z</option>
+            <option value="discount-desc">Highest Discount</option>
+            <option value="rating-desc">Top Rated</option>
+          </select>
+          <select id="catalog-price-filter" onchange="executePipelineFilter()" class="bg-voge-surface text-voge-text border border-voge-border outline-none px-3 py-2 rounded text-xs font-medium tracking-wide cursor-pointer focus:border-voge-gold">
+            <option value="all">All Prices</option>
+            <option value="under5k">Under ₹5,000</option>
+            <option value="5k-20k">₹5,000 – ₹20,000</option>
+            <option value="20k-50k">₹20,000 – ₹50,000</option>
+            <option value="above50k">Above ₹50,000</option>
+          </select>
+        </div>
+      </div>
+      <div id="category-chips-rail" class="flex flex-wrap gap-2 items-center"></div>
+      <div id="catalog-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- PRODUCT DETAIL -->
+    <section id="view-product-detail" class="voge-view max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 hidden flex flex-col gap-6">
+      <button onclick="switchRoute('catalog')" class="self-start text-xs uppercase font-semibold tracking-wider text-voge-muted hover:text-voge-text flex items-center gap-2 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        Return to Directory
+      </button>
+      <div id="detail-pane-layout" class="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-start bg-voge-surface border border-voge-border rounded-2xl p-6 sm:p-10 shadow-premium"></div>
+      <div id="detail-related" class="flex flex-col gap-6 mt-4">
+        <div class="flex justify-between items-baseline border-b border-voge-border pb-4">
+          <h2 class="font-serif text-2xl font-light">You May Also Like</h2>
+        </div>
+        <div id="detail-related-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- WISHLIST -->
+    <section id="view-wishlist" class="voge-view max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 hidden flex flex-col gap-8">
+      <div>
+        <h1 class="font-serif text-3xl font-light tracking-wide">Saved Artifacts</h1>
+        <p class="text-voge-muted text-xs mt-1">Your curated style lookbook, locally stored for instant collection insertion.</p>
+      </div>
+      <div id="wishlist-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- CART -->
+    <section id="view-cart" class="voge-view max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 hidden flex flex-col gap-8">
+      <div>
+        <h1 class="font-serif text-3xl font-light tracking-wide">Shopping Bag</h1>
+        <p class="text-voge-muted text-xs mt-1">Review structural choices prior to generating your order manifestation.</p>
+      </div>
+      <div id="cart-workspace" class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start"></div>
+    </section>
+
+    <!-- CHECKOUT -->
+    <section id="view-checkout" class="voge-view max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 hidden flex flex-col gap-8">
+      <div>
+        <h1 class="font-serif text-3xl font-light tracking-wide">Checkout Matrix</h1>
+        <p class="text-voge-muted text-xs mt-1">Provide delivery routing details to complete your purchase.</p>
+      </div>
+      <div id="checkout-workspace" class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start"></div>
+    </section>
+
+    <!-- ORDERS -->
+    <section id="view-orders" class="voge-view max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 hidden flex flex-col gap-8">
+      <div>
+        <h1 class="font-serif text-3xl font-light tracking-wide">Purchase Indexes</h1>
+        <p class="text-voge-muted text-xs mt-1">Chronological list of order executions captured in local system state.</p>
+      </div>
+      <div id="orders-log-root" class="max-w-3xl mx-auto w-full flex flex-col gap-4"></div>
+    </section>
+
+    <!-- ORDER DETAIL -->
+    <section id="view-order-detail" class="voge-view max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 hidden flex flex-col gap-6">
+      <button onclick="switchRoute('orders')" class="self-start text-xs uppercase font-semibold tracking-wider text-voge-muted hover:text-voge-text flex items-center gap-2 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        All Purchase Indexes
+      </button>
+      <div id="order-tracker-root" class="max-w-4xl mx-auto w-full"></div>
+    </section>
+
+    <!-- AUTH -->
+    <section id="view-auth" class="voge-view max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 hidden flex items-center justify-center">
+      <div class="bg-voge-surface border border-voge-border rounded-2xl p-8 sm:p-12 max-w-md w-full shadow-premium">
+        <div id="auth-unlocked-state" class="hidden flex flex-col items-center text-center gap-6">
+          <div class="w-16 h-16 bg-voge-goldLight text-voge-goldDark font-serif text-2xl font-bold rounded-full flex items-center justify-center border border-voge-gold" id="auth-avatar">U</div>
+          <div>
+            <div class="font-serif text-2xl font-medium" id="auth-display-name">Profile Active</div>
+            <div class="text-voge-muted text-xs mt-1" id="auth-display-email">identity@voge.in</div>
+          </div>
+          <div class="h-px bg-voge-border w-full"></div>
+          <div class="flex gap-3 w-full">
+            <button onclick="switchRoute('orders')" class="w-full bg-voge-text text-white font-semibold text-xs uppercase tracking-wider py-3 rounded hover:bg-voge-gold transition-colors">Order Logs</button>
+            <button onclick="executeSignOut()" class="w-full border border-voge-border font-semibold text-xs uppercase tracking-wider py-3 rounded text-voge-muted hover:text-voge-text hover:bg-voge-surface2 transition-all">Sign Out</button>
+          </div>
+        </div>
+        <div id="auth-locked-state" class="flex flex-col gap-6">
+          <div class="text-center flex flex-col gap-1">
+            <div class="font-serif text-3xl tracking-widest uppercase">VOGE<span class="text-voge-gold">.</span></div>
+            <div class="text-voge-muted text-xs">Access your client session space</div>
+          </div>
+          <div class="flex border-b border-voge-border text-xs uppercase font-bold tracking-wider mb-2">
+            <button id="auth-tab-login" onclick="toggleAuthMode('login')" class="flex-1 py-2 text-center border-b-2 border-voge-text text-voge-text font-bold">Sign In</button>
+            <button id="auth-tab-register" onclick="toggleAuthMode('register')" class="flex-1 py-2 text-center text-voge-muted border-b-2 border-transparent">Register</button>
+          </div>
+          <div class="flex flex-col gap-4">
+            <div id="auth-field-name" class="hidden flex flex-col gap-1.5">
+              <label class="text-[10px] uppercase font-bold tracking-wider text-voge-muted">Full Name</label>
+              <input type="text" id="auth-input-name" class="bg-voge-bg text-voge-text border border-voge-border focus:border-voge-gold outline-none px-3 py-2 rounded text-sm transition-all">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[10px] uppercase font-bold tracking-wider text-voge-muted">Email Identity</label>
+              <input type="email" id="auth-input-email" class="bg-voge-bg text-voge-text border border-voge-border focus:border-voge-gold outline-none px-3 py-2 rounded text-sm transition-all" value="demo@voge.in">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[10px] uppercase font-bold tracking-wider text-voge-muted">Secure Password Layer</label>
+              <input type="password" id="auth-input-password" class="bg-voge-bg text-voge-text border border-voge-border focus:border-voge-gold outline-none px-3 py-2 rounded text-sm transition-all" value="password">
+            </div>
+            <button onclick="handleAuthSubmit()" id="auth-submit-btn" class="bg-voge-text hover:bg-voge-gold text-white font-semibold text-xs uppercase tracking-widest py-3.5 rounded transition-all mt-2">Sign In</button>
+          </div>
+          <div id="auth-sandbox-tip" class="bg-voge-goldLight text-voge-goldDark text-[11px] rounded p-3 text-center border border-voge-gold/20">
+            ✦ Demo — <span class="font-medium">demo@voge.in / password</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-voge-border mt-16 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-8 mb-10">
+        <div class="flex flex-col gap-3">
+          <div class="font-serif text-2xl tracking-widest">VOGE<span class="text-voge-gold">.</span></div>
+          <p class="text-voge-muted text-xs leading-relaxed">Premium artifacts for the discerning collector. Curated with intent, crafted to endure.</p>
+        </div>
+        <div class="flex flex-col gap-3">
+          <div class="text-xs font-bold uppercase tracking-widest text-voge-text">Collections</div>
+          <div class="flex flex-col gap-2 text-xs text-voge-muted">
+            <span class="hover:text-voge-gold cursor-pointer" onclick="setCatAndGo('Outfits')">Outfits & Ensembles</span>
+            <span class="hover:text-voge-gold cursor-pointer" onclick="setCatAndGo('Furniture')">Furniture & Objects</span>
+            <span class="hover:text-voge-gold cursor-pointer" onclick="setCatAndGo('Lighting')">Lighting</span>
+            <span class="hover:text-voge-gold cursor-pointer" onclick="setCatAndGo('Ceramics')">Ceramics</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-3">
+          <div class="text-xs font-bold uppercase tracking-widest text-voge-text">Client Services</div>
+          <div class="flex flex-col gap-2 text-xs text-voge-muted">
+            <span class="hover:text-voge-gold cursor-pointer">Free Delivery above ₹2,000</span>
+            <span class="hover:text-voge-gold cursor-pointer">30-Day Returns</span>
+            <span class="hover:text-voge-gold cursor-pointer">Authenticity Guarantee</span>
+            <span class="hover:text-voge-gold cursor-pointer" onclick="switchRoute('orders')">Track Order</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-3">
+          <div class="text-xs font-bold uppercase tracking-widest text-voge-text">Contact</div>
+          <div class="flex flex-col gap-2 text-xs text-voge-muted">
+            <span>hello@voge.in</span>
+            <span>+91 98765 43210</span>
+            <span>Mon–Sat, 10am–7pm IST</span>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-voge-border pt-6 flex flex-col sm:flex-row justify-between items-center gap-3">
+        <div class="text-xs text-voge-muted">© 2025 VOGE. Curated for the discerning individual.</div>
+        <div class="text-xs text-voge-muted flex gap-4">
+          <span class="hover:text-voge-gold cursor-pointer">Privacy</span>
+          <span class="hover:text-voge-gold cursor-pointer">Terms</span>
+          <span class="hover:text-voge-gold cursor-pointer">Sitemap</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ── MOCK DATA — 52 Products ──────────────────────────────────────────────
+    const MOCK_PRODUCTS = [
+      // ── OUTFITS (16) ──
+      { _id:'o001', name:'Ivory Linen Oversized Blazer', category:'Outfits', price:18500, mrp:26000, imageUrl:'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80', badge:'New', tags:['Linen','Oversized','Blazer'], sizes:['XS','S','M','L','XL'], colors:['#f5f0e8','#1c1917','#8b7355'], description:'Unstructured linen blazer in vintage ivory. Dropped shoulders, patch pockets. Wear open over a slip dress or buttoned as a standalone piece.', rating:4.8, reviews:92 },
+      { _id:'o002', name:'Mocha Wide-Leg Trousers', category:'Outfits', price:9800, mrp:13500, imageUrl:'https://images.unsplash.com/photo-1594938298603-c8148c4b4f01?w=600&q=80', badge:null, tags:['Wide-Leg','Trousers','Minimal'], sizes:['XS','S','M','L'], colors:['#7a6050','#1c1917','#e8e0d5'], description:'High-rise wide-leg trousers in a soft mocha crepe. Concealed side zip, clean front pleat. Pairs with anything from tank tops to structured turtlenecks.', rating:4.7, reviews:158 },
+      { _id:'o003', name:'Slate Cashmere Ribbed Set', category:'Outfits', price:28000, mrp:38000, imageUrl:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&q=80', badge:'Bestseller', tags:['Cashmere','Set','Luxury'], sizes:['S','M','L','XL'], colors:['#708090','#1c1917','#c8b4a0'], description:'Two-piece ribbed cashmere set: turtleneck top and matching wide-leg pant. Grade A Mongolian cashmere, 2-ply. The definition of quiet luxury.', rating:4.9, reviews:241 },
+      { _id:'o004', name:'Sage Silk Slip Dress', category:'Outfits', price:14200, mrp:19000, imageUrl:'https://images.unsplash.com/photo-1539008835657-9e8e9680c956?w=600&q=80', badge:'New', tags:['Silk','Slip Dress','Summer'], sizes:['XS','S','M','L'], colors:['#87a878','#f5f0e8','#d4a0b0'], description:'Bias-cut 100% mulberry silk slip dress with adjustable spaghetti straps. Subtle cowl neck. Wears beautifully solo or layered beneath a blazer.', rating:4.7, reviews:187 },
+      { _id:'o005', name:'Cream Structured Coat', category:'Outfits', price:42000, mrp:58000, imageUrl:'https://images.unsplash.com/photo-1520975916090-3105956dac38?w=600&q=80', badge:'Limited', tags:['Coat','Winter','Structured'], sizes:['XS','S','M','L','XL'], colors:['#f0e8dc','#1c1917'], description:'Oversized double-breasted coat in a creamy wool-blend. Sharp lapels, single back vent. A masterclass in structured minimalism.', rating:4.9, reviews:63 },
+      { _id:'o006', name:'Terracotta Draped Top', category:'Outfits', price:5600, mrp:7800, imageUrl:'https://images.unsplash.com/photo-1564257631407-4deb1f99d992?w=600&q=80', badge:null, tags:['Draped','Top','Artisanal'], sizes:['XS','S','M','L'], colors:['#c96b3a','#f5f0e8','#1c1917'], description:'Asymmetrically draped top in terracotta-dyed modal-silk blend. One-shoulder silhouette with a graceful bias seam. Limited atelier run.', rating:4.6, reviews:74 },
+      { _id:'o007', name:'Black Tailored Jumpsuit', category:'Outfits', price:22000, mrp:30000, imageUrl:'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=600&q=80', badge:null, tags:['Jumpsuit','Tailored','Black'], sizes:['XS','S','M','L','XL'], colors:['#1c1917','#3d3530'], description:'Sharply tailored wide-leg jumpsuit in Japanese ponte. Concealed zip back, structured collar. Effortlessly polished for any occasion.', rating:4.8, reviews:130 },
+      { _id:'o008', name:'Dusty Rose Knit Co-ord', category:'Outfits', price:16500, mrp:22000, imageUrl:'https://images.unsplash.com/photo-1571513722275-4b41940f54b8?w=600&q=80', badge:'Sale', tags:['Knit','Co-ord','Set'], sizes:['S','M','L','XL'], colors:['#d4a0b0','#f5f0e8'], description:'Matching ribbed knit crop top and high-waist skirt in dusty rose. Fine merino wool, 12-gauge knit. The ultimate weekend-to-dinner co-ord.', rating:4.7, reviews:209 },
+      { _id:'o009', name:'Stone Linen Shirt Dress', category:'Outfits', price:11200, mrp:14800, imageUrl:'https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?w=600&q=80', badge:'New', tags:['Shirt Dress','Linen','Relaxed'], sizes:['XS','S','M','L','XL'], colors:['#c4b8a8','#1c1917','#f5f0e8'], description:'Relaxed shirt dress in stone-washed 100% Irish linen. Oversized patch pockets, subtle self-belt. Equally elegant belted or free.', rating:4.6, reviews:118 },
+      { _id:'o010', name:'Midnight Velvet Blazer', category:'Outfits', price:31000, mrp:42000, imageUrl:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80', badge:'Limited', tags:['Velvet','Blazer','Evening'], sizes:['XS','S','M','L'], colors:['#1a1240','#1c1917','#3d2a1a'], description:'Italian velvet single-button blazer in midnight navy. Peak lapels, silk lining, hand-finished buttonholes. An heirloom-grade investment piece.', rating:4.9, reviews:45 },
+      { _id:'o011', name:'Camel Trench Coat', category:'Outfits', price:36000, mrp:48000, imageUrl:'https://images.unsplash.com/photo-1548549557-dbe9155544e6?w=600&q=80', badge:null, tags:['Trench','Coat','Classic'], sizes:['XS','S','M','L','XL'], colors:['#c8a882','#1c1917'], description:'The definitive camel trench. Cotton-gabardine shell with full tartan lining. Storm flap, D-ring belt, adjustable cuffs. A wardrobe cornerstone.', rating:4.8, reviews:172 },
+      { _id:'o012', name:'White Linen Kurti Set', category:'Outfits', price:7800, mrp:10500, imageUrl:'https://images.unsplash.com/photo-1583391265854-2dfe5e2b5f48?w=600&q=80', badge:'Artisanal', tags:['Kurti','Linen','Indian'], sizes:['XS','S','M','L','XL','XXL'], colors:['#f5f0e8','#1c1917','#c0a882'], description:'Hand-embroidered white linen kurti with matching palazzo pants. Chikankari detailing on the yoke. Timeless Indian craft meets contemporary silhouette.', rating:4.7, reviews:284 },
+      { _id:'o013', name:'Forest Green Co-ord Suit', category:'Outfits', price:24500, mrp:33000, imageUrl:'https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?w=600&q=80', badge:'New', tags:['Suit','Co-ord','Green'], sizes:['XS','S','M','L','XL'], colors:['#2d5a3d','#1c1917'], description:'Two-piece co-ord suit in bottle green stretch crepe. Relaxed blazer with matching wide-leg trousers. Contemporary power dressing at its finest.', rating:4.8, reviews:98 },
+      { _id:'o014', name:'Ivory Pintuck Blouse', category:'Outfits', price:6400, mrp:8800, imageUrl:'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&q=80', badge:null, tags:['Blouse','Cotton','Pintuck'], sizes:['XS','S','M','L','XL'], colors:['#f5f0e8','#1c1917','#d4a0b0'], description:'100% Egyptian cotton blouse with hand-sewn pintuck detailing across the front panel. Balloon sleeves, concealed button front. An understated wardrobe essential.', rating:4.5, reviews:143 },
+      { _id:'o015', name:'Charcoal Merino Wrap Dress', category:'Outfits', price:19500, mrp:26000, imageUrl:'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&q=80', badge:'Bestseller', tags:['Wrap Dress','Merino','Winter'], sizes:['XS','S','M','L','XL'], colors:['#3a3a3a','#1c1917','#708090'], description:'Fluid wrap dress in extra-fine 17.5-micron merino. Self-tie waist, V-neck drape. Transitions from boardroom to dinner with equal authority.', rating:4.9, reviews:312 },
+      { _id:'o016', name:'Beige Ribbed Midi Skirt', category:'Outfits', price:8200, mrp:11000, imageUrl:'https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=600&q=80', badge:null, tags:['Skirt','Ribbed','Minimal'], sizes:['XS','S','M','L','XL'], colors:['#c8b4a0','#1c1917','#f5f0e8'], description:'High-waist ribbed midi skirt in a luxurious viscose-elastane blend. Clean lines, invisible zip. The backbone of a capsule wardrobe.', rating:4.6, reviews:201 },
+
+      // ── FURNITURE (8) ──
+      { _id:'f001', name:'Oblong Travertine Side Table', category:'Furniture', price:42000, mrp:58000, imageUrl:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&q=80', badge:'Signature', tags:['Travertine','Minimal','Natural Stone'], description:'Hand-finished travertine slab on powder-coated steel frame. Each piece carries the geological story of its quarry — a distinct collector artifact.', rating:4.8, reviews:124 },
+      { _id:'f002', name:'Moody Velvet Accent Chair', category:'Furniture', price:56000, mrp:74000, imageUrl:'https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=600&q=80', badge:'Sale', tags:['Velvet','Accent Chair','Luxury'], description:'Sculptural accent chair upholstered in Italian micro-velvet over a solid beech frame. Deep forest green colorway, brass-tipped legs.', rating:4.9, reviews:211 },
+      { _id:'f003', name:'Oakwood Floating Shelves', category:'Furniture', price:9800, mrp:13000, imageUrl:'https://images.unsplash.com/photo-1588854337236-6889d631faa8?w=600&q=80', badge:null, tags:['Oak','Shelving','Minimalist'], description:'Set of three live-edge white oak floating shelves. Invisible steel bracket mounting system. 60/80/100 cm lengths included.', rating:4.6, reviews:149 },
+      { _id:'f004', name:'Walnut Dining Table 180cm', category:'Furniture', price:128000, mrp:160000, imageUrl:'https://images.unsplash.com/photo-1617806118233-18e1de247200?w=600&q=80', badge:'Limited', tags:['Walnut','Dining','Heirloom'], description:'Solid American black walnut dining table, seats 6–8. Brushed steel hairpin legs, hand-oiled surface. A centrepiece that improves with every decade.', rating:4.9, reviews:38 },
+      { _id:'f005', name:'Cloud Modular Sofa', category:'Furniture', price:185000, mrp:225000, imageUrl:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&q=80', badge:'New', tags:['Modular','Sofa','Luxury'], description:'5-piece modular sofa system in a boucle-weave fabric. Goose-down cushion filling, solid beech frame. Configure to your exact spatial requirements.', rating:4.8, reviews:57 },
+      { _id:'f006', name:'Rattan Lounge Chair', category:'Furniture', price:34000, mrp:44000, imageUrl:'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=600&q=80', badge:null, tags:['Rattan','Lounge','Organic'], description:'Hand-woven rattan lounge chair on a powder-coated steel base. Seat pad in undyed organic cotton canvas. Indoor/outdoor grade.', rating:4.7, reviews:93 },
+      { _id:'f007', name:'Japandi Platform Bed Frame', category:'Furniture', price:68000, mrp:88000, imageUrl:'https://images.unsplash.com/photo-1540518614846-7eded433c457?w=600&q=80', badge:'Bestseller', tags:['Japandi','Bed','Ash Wood'], description:'Low-profile platform bed frame in smoked ash. Clean geometric frame, integrated headboard shelf. Supports mattresses up to 180×200cm. No box spring required.', rating:4.8, reviews:176 },
+      { _id:'f008', name:'Marble Coffee Table Round', category:'Furniture', price:52000, mrp:68000, imageUrl:'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=600&q=80', badge:null, tags:['Marble','Coffee Table','Luxury'], description:'Carrara marble top on a brushed brass base. 80cm diameter. Each marble slab is unique — a conversation piece in every living space.', rating:4.7, reviews:82 },
+
+      // ── LIGHTING (6) ──
+      { _id:'l001', name:'Brutalist Concrete Lamp', category:'Lighting', price:18500, mrp:22000, imageUrl:'https://images.unsplash.com/photo-1513506003901-1e6a35e01944?w=600&q=80', badge:'Limited', tags:['Concrete','Brutalist','Industrial'], description:'Cast in ultra-high-performance concrete with embedded walnut veneer detailing. 6W LED module at 2700K. Each casting is unique.', rating:4.6, reviews:58 },
+      { _id:'l002', name:'Rattan Hanging Pendant', category:'Lighting', price:12000, mrp:16800, imageUrl:'https://images.unsplash.com/photo-1524484485831-a92ffc0de03f?w=600&q=80', badge:null, tags:['Rattan','Pendant','Natural'], description:'Hand-woven natural rattan pendant, sustainably sourced from certified forests. Creates dappled light patterns across walls. E27 socket, max 60W.', rating:4.8, reviews:176 },
+      { _id:'l003', name:'Arched Floor Lamp', category:'Lighting', price:26000, mrp:34000, imageUrl:'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600&q=80', badge:'New', tags:['Floor Lamp','Arc','Marble Base'], description:'Antique brass arc floor lamp with a Carrara marble base. Adjustable arm reaches 200cm. Linen drum shade, dimmable E27 compatible.', rating:4.8, reviews:104 },
+      { _id:'l004', name:'Geometric Brass Wall Sconce', category:'Lighting', price:14500, mrp:18000, imageUrl:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80', badge:null, tags:['Brass','Wall Sconce','Geometric'], description:'Hand-formed brass wall sconce with a geometric hexagonal form. Hardwired, includes G9 LED bulb. Develops a natural patina over time.', rating:4.7, reviews:67 },
+      { _id:'l005', name:'Washi Paper Bedside Lamp', category:'Lighting', price:8800, mrp:12000, imageUrl:'https://images.unsplash.com/photo-1524484485831-a92ffc0de03f?w=600&q=80', badge:'Artisanal', tags:['Washi','Bedside','Japanese'], description:'Hand-crafted Japanese washi paper shade on a bamboo frame. Warm 2400K diffused light. A quiet, meditative presence on any nightstand.', rating:4.6, reviews:89 },
+      { _id:'l006', name:'Industrial Pulley Pendant', category:'Lighting', price:19500, mrp:25000, imageUrl:'https://images.unsplash.com/photo-1513506003901-1e6a35e01944?w=600&q=80', badge:null, tags:['Industrial','Pendant','Adjustable'], description:'Height-adjustable pendant light with a vintage pulley mechanism and Edison-style globe bulb. Matte black finish, exposed aged brass hardware.', rating:4.5, reviews:51 },
+
+      // ── CERAMICS (6) ──
+      { _id:'c001', name:'Wabi-Sabi Ceramic Vase Set', category:'Ceramics', price:8400, mrp:12000, imageUrl:'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&q=80', badge:'Bestseller', tags:['Ceramic','Handmade','Wabi-Sabi'], description:'A triptych of wheel-thrown stoneware vessels glazed in earth oxides. Imperfect by intent, perfect in form. Kiln-fired at 1280°C.', rating:4.9, reviews:287 },
+      { _id:'c002', name:'Matte Black Candle Trio', category:'Ceramics', price:4500, mrp:6000, imageUrl:'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=600&q=80', badge:null, tags:['Candles','Ceramic','Ambient'], description:'Three matte-black stoneware candle vessels with soy-coconut blend candles. Cedarwood & smoked oud fragrance. 60-hour burn time each.', rating:4.8, reviews:407 },
+      { _id:'c003', name:'Celadon Tea Bowl Set', category:'Ceramics', price:6200, mrp:8500, imageUrl:'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&q=80', badge:'New', tags:['Celadon','Tea','Korean'], description:'Set of four hand-thrown tea bowls in a classic Korean celadon glaze. Food-safe, microwave and dishwasher safe. A daily ritual elevated.', rating:4.7, reviews:142 },
+      { _id:'c004', name:'Earth-Tone Serving Bowl', category:'Ceramics', price:5800, mrp:7800, imageUrl:'https://images.unsplash.com/photo-1559181567-c3190bbbce65?w=600&q=80', badge:null, tags:['Serving Bowl','Stoneware','Earthy'], description:'Large hand-thrown stoneware serving bowl in raw earth tones. Reactive glaze creates unique surface texture on every piece. 32cm diameter.', rating:4.6, reviews:98 },
+      { _id:'c005', name:'Raku Fired Sake Set', category:'Ceramics', price:9600, mrp:13000, imageUrl:'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&q=80', badge:'Limited', tags:['Raku','Sake','Japanese'], description:'Traditional raku-fired sake server and four cups. Unpredictable crackle glaze makes each set one-of-a-kind. A collector-worthy table artifact.', rating:4.9, reviews:61 },
+      { _id:'c006', name:'Nesting Pinch Pots', category:'Ceramics', price:3800, mrp:5200, imageUrl:'https://images.unsplash.com/photo-1559181567-c3190bbbce65?w=600&q=80', badge:'Artisanal', tags:['Pinch Pot','Nesting','Handmade'], description:'Set of three nesting pinch pots in raw natural clay with a subtle wax-resist surface treatment. Use as condiment bowls, ring dishes, or decorative objects.', rating:4.7, reviews:174 },
+
+      // ── TEXTILES (6) ──
+      { _id:'t001', name:'Linen Bouclé Throw Blanket', category:'Textiles', price:6800, mrp:9500, imageUrl:'https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=600&q=80', badge:null, tags:['Linen','Bouclé','Sustainable'], description:'Woven from European flax linen and organic bouclé yarns. Dimensionally textured surface that softens with every wash. 140×200cm.', rating:4.7, reviews:93 },
+      { _id:'t002', name:'Indigo Block-Print Cushion', category:'Textiles', price:3200, mrp:4800, imageUrl:'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&q=80', badge:'Artisanal', tags:['Block-Print','Indigo','Cotton'], description:'Hand block-printed on 100% organic cotton using traditional Indian resist-dyeing. 50×50cm with feather insert. Artisan-certified.', rating:4.7, reviews:342 },
+      { _id:'t003', name:'Merino Wool Blanket Charcoal', category:'Textiles', price:12500, mrp:16000, imageUrl:'https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=600&q=80', badge:'New', tags:['Merino','Wool','Winter'], description:'Extra-fine 17.5-micron merino wool blanket in charcoal grey. Satin-stitch border, washable. 130×180cm. The standard bearer of comfortable warmth.', rating:4.8, reviews:187 },
+      { _id:'t004', name:'Hand-Woven Jute Rug 160×230', category:'Textiles', price:22000, mrp:28000, imageUrl:'https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=600&q=80', badge:'Bestseller', tags:['Jute','Rug','Natural'], description:'Hand-woven flat-weave jute rug in a subtle herringbone pattern. Natural undyed fibre. Pairs beautifully with both oak and marble flooring.', rating:4.6, reviews:128 },
+      { _id:'t005', name:'Kantha Quilt Double Bed', category:'Textiles', price:18000, mrp:24000, imageUrl:'https://images.unsplash.com/photo-1540518614846-7eded433c457?w=600&q=80', badge:'Artisanal', tags:['Kantha','Quilt','Indian Craft'], description:'Hand-stitched Kantha quilt made from recycled vintage cotton saris. Running stitch pattern throughout. Each quilt is a unique textile narrative.', rating:4.9, reviews:219 },
+      { _id:'t006', name:'Velvet Curtain Panels Set of 2', category:'Textiles', price:14500, mrp:19000, imageUrl:'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&q=80', badge:null, tags:['Velvet','Curtains','Luxury'], description:'Pair of floor-length velvet curtains in a dusky sage green. Blackout lining, pinch-pleat header. 145×280cm per panel. Transformative spatial drama.', rating:4.7, reviews:84 },
+
+      // ── ACCESSORIES (10) ──
+      { _id:'a001', name:'Brass Meridian Wall Mirror', category:'Accessories', price:34000, mrp:34000, imageUrl:'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600&q=80', badge:null, tags:['Brass','Mirror','Wall Art'], description:'Burnished brass frame with subtle antiqued patina. 80cm diameter convex mirror for spatial depth illusion. Wall-mount hardware included.', rating:4.5, reviews:44 },
+      { _id:'a002', name:'Hammered Brass Serving Tray', category:'Accessories', price:5600, mrp:7800, imageUrl:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80', badge:'New', tags:['Brass','Serving','Artisanal'], description:'Hand-hammered brass serving tray, each dimple struck individually by Rajasthani artisans. 40×28cm. Develops a beautiful patina over time.', rating:4.7, reviews:63 },
+      { _id:'a003', name:'Gallery Ledge in Ash Wood', category:'Accessories', price:7200, mrp:9600, imageUrl:'https://images.unsplash.com/photo-1600210492493-0946911123ea?w=600&q=80', badge:null, tags:['Ash Wood','Gallery','Display'], description:'Slim-profile picture ledge in oiled ash wood. Accommodates frames up to 4cm depth. 80cm and 120cm lengths. Editorial wall compositions made easy.', rating:4.5, reviews:88 },
+      { _id:'a004', name:'Smoked Glass Vase Tall', category:'Accessories', price:4800, mrp:6400, imageUrl:'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&q=80', badge:null, tags:['Glass','Vase','Smoked'], description:'Mouth-blown smoked glass vase, 45cm tall. The dark toning makes it beautiful even without florals — a graphic object in its own right.', rating:4.6, reviews:112 },
+      { _id:'a005', name:'Leather Desk Pad Cognac', category:'Accessories', price:8500, mrp:11000, imageUrl:'https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=600&q=80', badge:'New', tags:['Leather','Desk','Workspace'], description:'Full-grain vegetable-tanned leather desk pad in cognac. 60×40cm. Naturally develops a unique patina. Defines any workspace with intention.', rating:4.8, reviews:156 },
+      { _id:'a006', name:'Agate Bookend Pair', category:'Accessories', price:6200, mrp:8200, imageUrl:'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600&q=80', badge:'Limited', tags:['Agate','Bookend','Natural Stone'], description:'A pair of natural Brazilian agate slices mounted on brushed brass bases. Each geode cross-section is entirely unique. Form and function unified.', rating:4.7, reviews:91 },
+      { _id:'a007', name:'Cedar + Sage Incense Set', category:'Accessories', price:2800, mrp:3800, imageUrl:'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=600&q=80', badge:null, tags:['Incense','Cedar','Wellness'], description:'Handcrafted incense sticks in two signature blends: Cedar & Black Pepper, and Sage & White Musk. Includes a hand-thrown ceramic incense holder.', rating:4.8, reviews:324 },
+      { _id:'a008', name:'Matcha Preparation Kit', category:'Accessories', price:5400, mrp:7200, imageUrl:'https://images.unsplash.com/photo-1559181567-c3190bbbce65?w=600&q=80', badge:'Artisanal', tags:['Matcha','Tea','Ritual'], description:'Complete matcha ritual set: bamboo chasen, ceramic chawan, bamboo chashaku, and stainless steel sifter. A meditative daily practice in a box.', rating:4.9, reviews:248 },
+      { _id:'a009', name:'Marble Planter Trio', category:'Accessories', price:11500, mrp:15000, imageUrl:'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=600&q=80', badge:'New', tags:['Marble','Planter','Indoor'], description:'Three nesting marble planters in white Carrara marble. Sealed base, drainage hole included. Sizes: 10cm, 15cm, 20cm diameter. Elemental and enduring.', rating:4.6, reviews:77 },
+      { _id:'a010', name:'Antique Brass Candle Holders', category:'Accessories', price:3600, mrp:4800, imageUrl:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80', badge:null, tags:['Brass','Candle Holder','Antique'], description:'Set of three tapered antique brass candle holders in varying heights: 12cm, 18cm, 24cm. Intentional oxidation finish. A timeless tablescape anchor.', rating:4.7, reviews:183 },
+    ];
+
+    const PROGRESSION_MAP = ['Placed','Packed','Shipped','Delivered'];
+    const FMT = n => '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits:0, maximumFractionDigits:0 });
+
+    const CAT_META = {
+      'Outfits':     { emoji:'👗', color:'bg-voge-text text-white',         desc:'16 styles' },
+      'Furniture':   { emoji:'🪑', color:'bg-voge-surface3 text-voge-text', desc:'8 pieces' },
+      'Lighting':    { emoji:'💡', color:'bg-voge-goldLight text-voge-goldDark', desc:'6 fixtures' },
+      'Ceramics':    { emoji:'🏺', color:'bg-voge-surface2 text-voge-text', desc:'6 artifacts' },
+      'Textiles':    { emoji:'🧶', color:'bg-voge-surface3 text-voge-text', desc:'6 pieces' },
+      'Accessories': { emoji:'✦',  color:'bg-voge-surface2 text-voge-text', desc:'10 objects' },
+    };
+
+    // ── STATE ────────────────────────────────────────────────────────────────
+    let S = {
+      user: JSON.parse(localStorage.getItem('voge_user') || 'null'),
+      token: localStorage.getItem('voge_token') || null,
+      cart: JSON.parse(localStorage.getItem('voge_cart') || '[]'),
+      wishlist: JSON.parse(localStorage.getItem('voge_wishlist') || '[]'),
+      orders: JSON.parse(localStorage.getItem('voge_orders') || '[]'),
+      activeRoute: 'home',
+      activeCategory: 'All',
+      currentAuthMode: 'login',
+    };
+
+    const CATEGORIES = ['All', ...Object.keys(CAT_META)];
+
+    // ── MOBILE NAV ───────────────────────────────────────────────────────────
+    function openMobileNav() {
+      document.getElementById('mobile-nav').classList.remove('translate-x-full');
+      document.getElementById('mobile-nav-overlay').classList.remove('hidden');
+    }
+    function closeMobileNav() {
+      document.getElementById('mobile-nav').classList.add('translate-x-full');
+      document.getElementById('mobile-nav-overlay').classList.add('hidden');
+    }
+
+    // ── TOAST ────────────────────────────────────────────────────────────────
+    function toast(text, type = 'info') {
+      const el = document.getElementById('voge-toast');
+      document.getElementById('voge-toast-text').textContent = text;
+      document.getElementById('voge-toast-icon').textContent = type === 'success' ? '✓' : type === 'error' ? '✕' : '✦';
+      el.classList.remove('translate-y-8','opacity-0','pointer-events-none');
+      el.classList.add('translate-y-0','opacity-100');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => {
+        el.classList.add('translate-y-8','opacity-0','pointer-events-none');
+        el.classList.remove('translate-y-0','opacity-100');
+      }, 2500);
+    }
+
+    // ── COUNTERS ─────────────────────────────────────────────────────────────
+    function syncCounters() {
+      const sum = S.cart.reduce((a,o) => a + o.qty, 0);
+      document.getElementById('global-cart-counter').textContent = sum;
+      document.getElementById('wish-count-badge').textContent = S.wishlist.length;
+      localStorage.setItem('voge_cart', JSON.stringify(S.cart));
+      localStorage.setItem('voge_wishlist', JSON.stringify(S.wishlist));
+    }
+
+    // ── ROUTING ──────────────────────────────────────────────────────────────
+    function switchRoute(route, param = null) {
+      document.querySelectorAll('.voge-view').forEach(v => v.classList.add('hidden'));
+      const el = document.getElementById('view-' + route);
+      if (el) el.classList.remove('hidden');
+      document.querySelectorAll('nav button').forEach(b => {
+        b.classList.remove('text-voge-text','bg-voge-surface2','border','border-voge-border');
+        b.classList.add('text-voge-muted');
+      });
+      const nb = document.getElementById('nav-' + route);
+      if (nb) {
+        nb.classList.remove('text-voge-muted');
+        nb.classList.add('text-voge-text','bg-voge-surface2','border','border-voge-border');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      S.activeRoute = route;
+      if (route === 'home') renderHome();
+      if (route === 'catalog') { renderCategoryChips(); executePipelineFilter(); }
+      if (route === 'wishlist') renderWishlist();
+      if (route === 'cart') renderCart();
+      if (route === 'checkout') renderCheckout();
+      if (route === 'orders') renderOrders();
+      if (route === 'order-detail' && param) renderOrderDetail(param);
+      if (route === 'auth') evalAuthState();
+    }
+
+    function setCatAndGo(cat) {
+      S.activeCategory = cat;
+      switchRoute('catalog');
+    }
+
+    // ── VISUAL SEARCH ────────────────────────────────────────────────────────
+    function triggerVisualSearchAnchor() {
+      const t = document.getElementById('visual-search-anchor');
+      t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      t.classList.add('border-voge-gold','ring-4','ring-voge-gold/10');
+      setTimeout(() => t.classList.remove('border-voge-gold','ring-4','ring-voge-gold/10'), 2000);
+    }
+
+    function executeVisualSearch(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const txt = document.getElementById('dropzone-text');
+      const scanLine = document.getElementById('scan-line');
+      txt.textContent = 'Analysing visual blueprint...';
+      scanLine.style.opacity = '1';
+      let pos = 0;
+      const anim = setInterval(() => { pos = (pos + 2) % 100; scanLine.style.top = pos + '%'; }, 20);
+      setTimeout(() => {
+        clearInterval(anim);
+        scanLine.style.opacity = '0';
+        txt.textContent = 'Click to upload catalog image blueprint';
+        event.target.value = '';
+        const cats = CATEGORIES.filter(c => c !== 'All');
+        const picked = cats[Math.floor(Math.random() * cats.length)];
+        const matches = MOCK_PRODUCTS.filter(p => p.category === picked).slice(0, 4);
+        toast(`AI Match: ${picked} (${Math.floor(Math.random() * 10 + 88)}% confidence)`, 'success');
+        document.getElementById('visual-search-results').classList.remove('hidden');
+        document.getElementById('visual-results-grid').innerHTML = matches.map(p => `
+          <div class="cursor-pointer rounded-lg overflow-hidden border border-voge-border hover:border-voge-gold transition-all group" onclick="viewDetailedNode('${p._id}')">
+            <img src="${p.imageUrl}" class="w-full h-28 object-cover group-hover:scale-105 transition-transform duration-300">
+            <div class="p-2"><div class="text-[10px] font-bold text-voge-text truncate">${p.name}</div><div class="text-[10px] text-voge-gold">${FMT(p.price)}</div></div>
+          </div>
+        `).join('');
+      }, 1500);
+    }
+
+    // ── HOME ─────────────────────────────────────────────────────────────────
+    function renderHome() {
+      // Category grid
+      const cgrid = document.getElementById('home-category-grid');
+      if (cgrid) {
+        cgrid.innerHTML = Object.entries(CAT_META).map(([cat, meta]) => `
+          <button onclick="setCatAndGo('${cat}')" class="flex flex-col items-center gap-3 p-5 rounded-xl border border-voge-border bg-voge-surface hover:border-voge-gold hover:shadow-premium transition-all group">
+            <span class="text-2xl">${meta.emoji}</span>
+            <div class="text-center">
+              <div class="text-xs font-bold uppercase tracking-wider text-voge-text group-hover:text-voge-gold transition-colors">${cat}</div>
+              <div class="text-[10px] text-voge-muted mt-0.5">${meta.desc}</div>
+            </div>
+          </button>
+        `).join('');
+      }
+
+      // Featured — first 4 (mix of outfits and home)
+      const featured = [MOCK_PRODUCTS[0], MOCK_PRODUCTS[2], MOCK_PRODUCTS[16], MOCK_PRODUCTS[24]];
+      document.getElementById('home-featured-grid').innerHTML = featured.map(p => productCard(p)).join('');
+
+      // New arrivals — items with 'New' badge
+      const newArrivals = MOCK_PRODUCTS.filter(p => p.badge === 'New').slice(0, 4);
+      const ng = document.getElementById('home-new-grid');
+      if (ng) ng.innerHTML = newArrivals.map(p => productCard(p)).join('');
+    }
+
+    // ── CATEGORY CHIPS ───────────────────────────────────────────────────────
+    function renderCategoryChips() {
+      document.getElementById('category-chips-rail').innerHTML = CATEGORIES.map(cat => {
+        const active = S.activeCategory === cat;
+        return `<button onclick="setCat('${cat}')" class="px-5 py-2 rounded-full border text-xs uppercase font-medium tracking-wider transition-all duration-200 ${active ? 'bg-voge-text text-white border-voge-text' : 'bg-voge-surface text-voge-muted border-voge-border hover:border-voge-gold hover:text-voge-text'}">${cat}</button>`;
+      }).join('');
+    }
+
+    function setCat(cat) {
+      S.activeCategory = cat;
+      renderCategoryChips();
+      executePipelineFilter();
+    }
+
+    // ── CATALOG FILTER ───────────────────────────────────────────────────────
+    function executePipelineFilter() {
+      const q = (document.getElementById('catalog-search')?.value || '').toLowerCase();
+      const sort = document.getElementById('catalog-sort')?.value || 'featured';
+      const price = document.getElementById('catalog-price-filter')?.value || 'all';
+
+      let items = MOCK_PRODUCTS.filter(p => {
+        const catOk = S.activeCategory === 'All' || p.category === S.activeCategory;
+        const qOk = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) || (p.tags || []).some(t => t.toLowerCase().includes(q));
+        let priceOk = true;
+        if (price === 'under5k') priceOk = p.price < 5000;
+        else if (price === '5k-20k') priceOk = p.price >= 5000 && p.price <= 20000;
+        else if (price === '20k-50k') priceOk = p.price > 20000 && p.price <= 50000;
+        else if (price === 'above50k') priceOk = p.price > 50000;
+        return catOk && qOk && priceOk;
+      });
+
+      if (sort === 'price-asc') items.sort((a,b) => a.price - b.price);
+      else if (sort === 'price-desc') items.sort((a,b) => b.price - a.price);
+      else if (sort === 'name-asc') items.sort((a,b) => a.name.localeCompare(b.name));
+      else if (sort === 'discount-desc') items.sort((a,b) => (b.mrp - b.price) - (a.mrp - a.price));
+      else if (sort === 'rating-desc') items.sort((a,b) => b.rating - a.rating);
+
+      const label = document.getElementById('catalog-count-label');
+      if (label) label.textContent = `${items.length} artifact${items.length !== 1 ? 's' : ''} — refined catalog for the discerning collector.`;
+
+      const grid = document.getElementById('catalog-products-grid');
+      if (!items.length) {
+        grid.innerHTML = `<div class="col-span-full py-16 text-center text-voge-muted text-sm font-light">Zero collection registry matches identified.</div>`;
+        return;
+      }
+      grid.innerHTML = items.map(p => productCard(p)).join('');
+    }
+
+    // ── PRODUCT CARD ─────────────────────────────────────────────────────────
+    function productCard(p) {
+      const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+      const saved = S.wishlist.includes(p._id);
+      const hasSizes = p.sizes && p.sizes.length;
+      return `
+        <div class="bg-voge-surface border border-voge-border rounded-xl overflow-hidden shadow-sm hover:shadow-premium hover:border-voge-gold transition-all duration-300 transform hover:-translate-y-1 relative group cursor-pointer card-anim" onclick="viewDetailedNode('${p._id}')">
+          <div class="w-full h-56 bg-voge-surface2 relative overflow-hidden">
+            <img src="${p.imageUrl}" alt="${p.name}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy">
+            ${p.badge ? `<span class="absolute top-3 left-3 bg-voge-text text-white text-[9px] font-bold uppercase tracking-widest px-2 py-1 rounded shadow-sm">${p.badge}</span>` : ''}
+            <button onclick="event.stopPropagation(); toggleWishlist('${p._id}')" class="absolute top-3 right-3 p-2 rounded-full bg-white/80 backdrop-blur-sm shadow hover:bg-white transition-all">
+              <svg class="w-4 h-4 ${saved ? 'fill-red-500 text-red-500' : 'text-voge-text'}" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+            </button>
+            ${hasSizes ? `<div class="absolute bottom-0 inset-x-0 bg-voge-text/80 backdrop-blur-sm py-1.5 flex justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              ${p.sizes.slice(0,4).map(s => `<span class="text-[9px] font-bold text-white/80 border border-white/30 px-1.5 py-0.5 rounded">${s}</span>`).join('')}
+              ${p.sizes.length > 4 ? `<span class="text-[9px] font-bold text-voge-gold">+${p.sizes.length - 4}</span>` : ''}
+            </div>` : ''}
+          </div>
+          <div class="p-5 flex flex-col gap-1.5">
+            <span class="text-[9px] font-bold tracking-widest text-voge-gold uppercase">${p.category}</span>
+            <h3 class="font-serif font-medium text-voge-text text-base line-clamp-1 group-hover:text-voge-gold transition-colors">${p.name}</h3>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span class="text-sm font-semibold text-voge-text">${FMT(p.price)}</span>
+              ${disc ? `<span class="text-xs text-voge-muted line-through">${FMT(p.mrp)}</span><span class="text-[10px] font-bold text-emerald-600">${disc}% OFF</span>` : ''}
+            </div>
+            <div class="border-t border-voge-border pt-3 mt-2 flex justify-between items-center gap-2">
+              <div class="flex items-center gap-0.5 text-voge-gold text-xs"><span>★</span><span class="text-voge-text font-medium text-[11px] ml-0.5">${p.rating}</span><span class="text-voge-muted text-[10px] ml-1">(${p.reviews})</span></div>
+              <button onclick="event.stopPropagation(); addToCart('${p._id}', 1)" class="bg-voge-text hover:bg-voge-gold text-white font-medium text-[10px] uppercase tracking-wider px-3 py-1.5 rounded transition-colors">+ Bag</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ── PRODUCT DETAIL ───────────────────────────────────────────────────────
+    function viewDetailedNode(id) {
+      const p = MOCK_PRODUCTS.find(x => x._id === id);
+      if (!p) return;
+      switchRoute('product-detail');
+      const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+      const stars = Math.round(p.rating);
+      const hasSizes = p.sizes && p.sizes.length;
+      const hasColors = p.colors && p.colors.length;
+
+      document.getElementById('detail-pane-layout').innerHTML = `
+        <div class="w-full aspect-square md:aspect-auto md:h-[460px] rounded-xl overflow-hidden bg-voge-surface2 border border-voge-border relative group">
+          <img src="${p.imageUrl}" alt="${p.name}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+          <button onclick="toggleWishlist('${p._id}')" class="absolute top-4 right-4 p-2.5 rounded-full bg-white/90 shadow-md hover:bg-white transition-all">
+            <svg class="w-5 h-5 ${S.wishlist.includes(p._id) ? 'fill-red-500 text-red-500' : 'text-voge-text'}" fill="${S.wishlist.includes(p._id) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+          </button>
+          ${p.badge ? `<span class="absolute top-4 left-4 bg-voge-text text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded">${p.badge}</span>` : ''}
+        </div>
+        <div class="flex flex-col gap-5">
+          <div class="flex flex-col gap-1">
+            <span class="text-xs uppercase font-bold text-voge-gold tracking-widest">${p.category}</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-light text-voge-text">${p.name}</h2>
+          </div>
+          <div class="flex items-center gap-4 text-xs text-voge-muted border-y border-voge-border py-2.5">
+            <div class="flex items-center gap-0.5 text-voge-gold text-sm">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</div>
+            <span>${p.rating} · ${p.reviews.toLocaleString('en-IN')} reviews</span>
+          </div>
+          <div class="flex items-baseline gap-3">
+            <span class="text-3xl font-medium text-voge-text">${FMT(p.price)}</span>
+            ${disc ? `<span class="text-base text-voge-muted line-through font-light">${FMT(p.mrp)}</span><span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">${disc}% Off</span>` : ''}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${(p.tags||[]).map(t => `<span class="bg-voge-goldLight text-voge-goldDark border border-voge-gold/10 text-[11px] font-medium px-2.5 py-1 rounded-full">${t}</span>`).join('')}
+          </div>
+          ${hasColors ? `
+          <div class="flex flex-col gap-2">
+            <label class="text-[10px] font-bold uppercase tracking-wider text-voge-muted">Colour</label>
+            <div class="flex gap-2">
+              ${p.colors.map((c,i) => `<button class="color-dot w-7 h-7 rounded-full border-2 border-voge-border hover:border-voge-gold transition-all ${i===0?'active':''}" style="background:${c}" onclick="this.closest('.flex').querySelectorAll('.color-dot').forEach(b=>b.classList.remove('active'));this.classList.add('active')"></button>`).join('')}
+            </div>
+          </div>` : ''}
+          ${hasSizes ? `
+          <div class="flex flex-col gap-2 size-selector">
+            <label class="text-[10px] font-bold uppercase tracking-wider text-voge-muted">Size</label>
+            <div class="flex flex-wrap gap-2">
+              ${p.sizes.map((s,i) => `<button class="border border-voge-border px-4 py-1.5 text-xs font-semibold rounded hover:border-voge-gold transition-all ${i===0?'active':''}" onclick="this.closest('.flex').querySelectorAll('button').forEach(b=>b.classList.remove('active'));this.classList.add('active')">${s}</button>`).join('')}
+            </div>
+          </div>` : ''}
+          <p class="text-voge-muted font-light text-sm leading-relaxed">${p.description}</p>
+          <div class="flex flex-col gap-2 border-t border-voge-border pt-4">
+            <label class="text-[10px] font-bold uppercase tracking-wider text-voge-muted">Quantity</label>
+            <div class="flex items-center border border-voge-border w-28 rounded overflow-hidden bg-voge-bg h-10">
+              <button onclick="adjQty(-1)" class="w-9 text-base font-medium hover:bg-voge-surface3 transition-colors h-full">−</button>
+              <div id="detail-qty" class="flex-grow text-center text-sm font-semibold select-none">1</div>
+              <button onclick="adjQty(1)" class="w-9 text-base font-medium hover:bg-voge-surface3 transition-colors h-full">+</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4 mt-2">
+            <button onclick="commitDetail('${p._id}')" class="bg-voge-text hover:bg-voge-gold text-white text-xs font-semibold uppercase tracking-widest py-4 rounded transition-all shadow-sm">Insert into Bag</button>
+            <button onclick="buyNow('${p._id}')" class="border border-voge-text text-voge-text hover:bg-voge-text hover:text-white text-xs font-semibold uppercase tracking-widest py-4 rounded transition-all">Direct Purchase</button>
+          </div>
+          <div class="grid grid-cols-3 gap-3 border-t border-voge-border pt-4">
+            <div class="flex flex-col items-center gap-1 text-center">
+              <svg class="w-5 h-5 text-voge-muted" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M5 8h14M5 8a2 2 0 01-2-2V6m2 2v10a2 2 0 002 2h6a2 2 0 002-2V8m-9 4h4" stroke-linecap="round"></path></svg>
+              <span class="text-[10px] text-voge-muted">Free delivery above ₹2,000</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 text-center">
+              <svg class="w-5 h-5 text-voge-muted" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke-linecap="round"></path></svg>
+              <span class="text-[10px] text-voge-muted">Authenticity guarantee</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 text-center">
+              <svg class="w-5 h-5 text-voge-muted" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round"></path></svg>
+              <span class="text-[10px] text-voge-muted">30-day returns</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Related products — same category, exclude current
+      const related = MOCK_PRODUCTS.filter(x => x.category === p.category && x._id !== p._id).slice(0, 4);
+      const rg = document.getElementById('detail-related-grid');
+      if (rg) {
+        rg.innerHTML = related.length ? related.map(r => productCard(r)).join('') : `<div class="col-span-full text-voge-muted text-sm text-center py-8">No related items found.</div>`;
+      }
+    }
+
+    function adjQty(d) {
+      const el = document.getElementById('detail-qty');
+      let v = parseInt(el.textContent) + d;
+      if (v < 1) v = 1; if (v > 10) v = 10;
+      el.textContent = v;
+    }
+    function commitDetail(id) { addToCart(id, parseInt(document.getElementById('detail-qty').textContent)); switchRoute('cart'); }
+    function buyNow(id) { addToCart(id, parseInt(document.getElementById('detail-qty').textContent)); switchRoute('checkout'); }
+
+    // ── CART ─────────────────────────────────────────────────────────────────
+    function addToCart(id, qty) {
+      const match = S.cart.find(x => x.id === id);
+      if (match) match.qty += qty;
+      else S.cart.push({ id, qty });
+      syncCounters();
+      const p = MOCK_PRODUCTS.find(x => x._id === id);
+      toast(`Added ${qty}× ${p ? p.name.substring(0, 24) : 'item'} to bag`, 'success');
+    }
+
+    function cartDelta(id, d) {
+      const t = S.cart.find(x => x.id === id);
+      if (!t) return;
+      t.qty += d;
+      if (t.qty <= 0) S.cart = S.cart.filter(x => x.id !== id);
+      syncCounters();
+      renderCart();
+    }
+
+    function removeFromCart(id) {
+      S.cart = S.cart.filter(x => x.id !== id);
+      syncCounters();
+      renderCart();
+      toast('Item removed from bag', 'info');
+    }
+
+    function renderCart() {
+      const ws = document.getElementById('cart-workspace');
+      if (!S.cart.length) {
+        ws.className = 'block';
+        ws.innerHTML = `
+          <div class="py-24 text-center text-voge-muted text-sm font-light border border-voge-border bg-voge-surface rounded-2xl flex flex-col items-center gap-4">
+            <svg class="w-12 h-12 text-voge-border" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+            <div>Your bag is empty.</div>
+            <button onclick="switchRoute('catalog')" class="text-xs uppercase font-bold text-voge-gold tracking-wider hover:text-voge-goldDark">Explore Catalogue →</button>
+          </div>`;
+        return;
+      }
+      ws.className = 'grid grid-cols-1 lg:grid-cols-3 gap-8 items-start';
+      let total = 0;
+      let html = `<div class="lg:col-span-2 flex flex-col gap-4">`;
+      S.cart.forEach(node => {
+        const p = MOCK_PRODUCTS.find(x => x._id === node.id);
+        if (!p) return;
+        total += p.price * node.qty;
+        html += `
+          <div class="bg-voge-surface border border-voge-border rounded-xl p-4 flex gap-4 items-center shadow-sm hover:border-voge-gold transition-colors">
+            <img src="${p.imageUrl}" class="w-20 h-20 object-cover bg-voge-surface2 rounded-md border border-voge-border flex-shrink-0 cursor-pointer" onclick="viewDetailedNode('${p._id}')">
+            <div class="flex-grow min-w-0">
+              <div class="text-xs font-bold text-voge-gold uppercase tracking-wider">${p.category}</div>
+              <h4 class="font-serif font-medium text-voge-text text-base truncate">${p.name}</h4>
+              <div class="text-sm font-semibold text-voge-text mt-0.5">${FMT(p.price)} <span class="text-voge-muted font-normal text-xs">each</span></div>
+            </div>
+            <div class="flex flex-col items-end gap-3 flex-shrink-0">
+              <button onclick="removeFromCart('${p._id}')" class="text-xs text-voge-muted hover:text-red-500 font-medium transition-colors">Remove</button>
+              <div class="flex items-center border border-voge-border rounded bg-voge-bg h-8 w-24 overflow-hidden">
+                <button onclick="cartDelta('${p._id}', -1)" class="w-8 hover:bg-voge-surface3 font-bold text-sm h-full">−</button>
+                <span class="flex-grow text-center text-xs font-semibold select-none">${node.qty}</span>
+                <button onclick="cartDelta('${p._id}', 1)" class="w-8 hover:bg-voge-surface3 font-bold text-sm h-full">+</button>
+              </div>
+              <div class="text-xs font-bold text-voge-text">${FMT(p.price * node.qty)}</div>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+      html += `
+        <div class="bg-voge-surface border border-voge-border rounded-xl p-6 shadow-premium flex flex-col gap-4 sticky top-24">
+          <h3 class="font-serif text-lg font-medium border-b border-voge-border pb-2.5">Bag Metrics</h3>
+          <div class="flex justify-between text-xs text-voge-muted"><span>Subtotal (${S.cart.reduce((a,c)=>a+c.qty,0)} items)</span><span>${FMT(total)}</span></div>
+          <div class="flex justify-between text-xs text-voge-muted"><span>Shipping</span><span class="text-emerald-600 font-medium">Complimentary</span></div>
+          <div class="flex justify-between text-xs text-voge-muted"><span>Tax (18% GST)</span><span>${FMT(Math.round(total * 0.18))}</span></div>
+          <div class="h-px bg-voge-border my-1"></div>
+          <div class="flex justify-between text-sm font-bold text-voge-text"><span>Total</span><span>${FMT(Math.round(total * 1.18))}</span></div>
+          <button onclick="switchRoute('checkout')" class="w-full bg-voge-text hover:bg-voge-gold text-white font-semibold text-xs uppercase tracking-widest py-3.5 rounded mt-2 transition-all">Proceed to Checkout</button>
+          <button onclick="switchRoute('catalog')" class="w-full border border-voge-border text-voge-muted text-xs font-medium uppercase tracking-wider py-2.5 rounded hover:text-voge-text transition-colors">Continue Shopping</button>
+        </div>
+      `;
+      ws.innerHTML = html;
+    }
+
+    // ── WISHLIST ─────────────────────────────────────────────────────────────
+    function toggleWishlist(id) {
+      const i = S.wishlist.indexOf(id);
+      if (i > -1) { S.wishlist.splice(i, 1); toast('Removed from wishlist', 'info'); }
+      else { S.wishlist.push(id); toast('Added to wishlist ♥', 'success'); }
+      syncCounters();
+      if (S.activeRoute === 'wishlist') renderWishlist();
+      if (S.activeRoute === 'catalog' || S.activeRoute === 'home') { executePipelineFilter(); renderHome(); }
+    }
+
+    function renderWishlist() {
+      const t = document.getElementById('wishlist-grid');
+      if (!S.wishlist.length) {
+        t.innerHTML = `
+          <div class="col-span-full py-20 text-center flex flex-col items-center gap-4">
+            <svg class="w-12 h-12 text-voge-border" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+            <div class="text-voge-muted text-sm font-light">Your lookbook is currently empty.</div>
+            <button onclick="switchRoute('catalog')" class="text-xs uppercase font-bold text-voge-gold tracking-wider hover:text-voge-goldDark">Explore Catalogue →</button>
+          </div>`;
+        return;
+      }
+      t.innerHTML = MOCK_PRODUCTS.filter(p => S.wishlist.includes(p._id)).map(p => productCard(p)).join('');
+    }
+
+    // ── CHECKOUT ─────────────────────────────────────────────────────────────
+    function renderCheckout() {
+      const root = document.getElementById('checkout-workspace');
+      const total = S.cart.reduce((acc, c) => {
+        const p = MOCK_PRODUCTS.find(x => x._id === c.id);
+        return acc + (p ? p.price * c.qty : 0);
+      }, 0);
+      const gst = Math.round(total * 0.18);
+      const grand = total + gst;
+      root.innerHTML = `
+        <div class="lg:col-span-2 bg-voge-surface border border-voge-border rounded-xl p-6 sm:p-8 shadow-sm flex flex-col gap-6">
+          <h3 class="font-serif text-xl font-medium border-b border-voge-border pb-3">Delivery Details</h3>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[10px] font-bold uppercase text-voge-muted tracking-wider">Receiver Name</label>
+              <input type="text" id="co-name" class="bg-voge-bg border border-voge-border px-3 py-2 text-xs outline-none focus:border-voge-gold rounded font-medium" value="${S.user ? S.user.name : ''}">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[10px] font-bold uppercase text-voge-muted tracking-wider">Phone</label>
+              <input type="text" id="co-phone" class="bg-voge-bg border border-voge-border px-3 py-2 text-xs outline-none focus:border-voge-gold rounded font-medium" placeholder="+91 98765 43210">
+            </div>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-[10px] font-bold uppercase text-voge-muted tracking-wider">Delivery Address</label>
+            <input type="text" id="co-address" class="bg-voge-bg border border-voge-border px-3 py-2 text-xs outline-none focus:border-voge-gold rounded font-medium" placeholder="Street address, landmark, city, pincode">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[10px] font-bold uppercase text-voge-muted tracking-wider">City</label>
+              <input type="text" id="co-city" class="bg-voge-bg border border-voge-border px-3 py-2 text-xs outline-none focus:border-voge-gold rounded font-medium" placeholder="Mumbai">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[10px] font-bold uppercase text-voge-muted tracking-wider">PIN Code</label>
+              <input type="text" id="co-pin" class="bg-voge-bg border border-voge-border px-3 py-2 text-xs outline-none focus:border-voge-gold rounded font-medium" placeholder="400001">
+            </div>
+          </div>
+          <div class="flex flex-col gap-2 border-t border-voge-border pt-4">
+            <label class="text-[10px] font-bold uppercase text-voge-muted tracking-wider">Payment Method</label>
+            <div class="flex flex-col gap-2">
+              ${['UPI / PhonePe / GPay','Credit / Debit Card','Net Banking','Cash on Delivery'].map((m,i) => `
+                <label class="flex items-center gap-3 p-3 border border-voge-border rounded cursor-pointer hover:border-voge-gold transition-colors">
+                  <input type="radio" name="payment" value="${i}" ${i===0?'checked':''} class="accent-voge-gold">
+                  <span class="text-xs font-medium">${m}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+          <button onclick="commitOrder()" class="bg-voge-text hover:bg-voge-gold text-white font-semibold text-xs uppercase tracking-widest py-4 rounded transition-all mt-2 shadow-md">Confirm Order · ${FMT(grand)}</button>
+        </div>
+        <div class="bg-voge-surface border border-voge-border rounded-xl p-6 shadow-premium flex flex-col gap-4 sticky top-24">
+          <h3 class="font-serif text-lg font-medium border-b border-voge-border pb-2">Order Summary</h3>
+          ${S.cart.map(c => {
+            const p = MOCK_PRODUCTS.find(x => x._id === c.id);
+            if (!p) return '';
+            return `<div class="flex items-center gap-3">
+              <img src="${p.imageUrl}" class="w-12 h-12 object-cover rounded-md border border-voge-border flex-shrink-0">
+              <div class="flex-grow min-w-0">
+                <div class="text-xs font-medium text-voge-text truncate">${p.name}</div>
+                <div class="text-[11px] text-voge-muted">×${c.qty}</div>
+              </div>
+              <div class="text-xs font-semibold flex-shrink-0">${FMT(p.price * c.qty)}</div>
+            </div>`;
+          }).join('')}
+          <div class="h-px bg-voge-border"></div>
+          <div class="flex justify-between text-xs text-voge-muted"><span>Subtotal</span><span>${FMT(total)}</span></div>
+          <div class="flex justify-between text-xs text-voge-muted"><span>GST (18%)</span><span>${FMT(gst)}</span></div>
+          <div class="flex justify-between text-xs text-voge-muted"><span>Shipping</span><span class="text-emerald-600 font-medium">₹0 (Waived)</span></div>
+          <div class="h-px bg-voge-border"></div>
+          <div class="flex justify-between text-sm font-bold text-voge-text"><span>Grand Total</span><span>${FMT(grand)}</span></div>
+        </div>
+      `;
+    }
+
+    function commitOrder() {
+      if (!S.user) { toast('Please sign in to complete purchase', 'info'); switchRoute('auth'); return; }
+      if (!S.cart.length) { toast('Bag is empty', 'info'); return; }
+      const name = document.getElementById('co-name')?.value;
+      const phone = document.getElementById('co-phone')?.value;
+      const address = document.getElementById('co-address')?.value;
+      if (!name || !phone || !address) { toast('Please fill all delivery details', 'error'); return; }
+      const total = S.cart.reduce((acc, c) => {
+        const p = MOCK_PRODUCTS.find(x => x._id === c.id);
+        return acc + (p ? p.price * c.qty : 0);
+      }, 0);
+      const grand = Math.round(total * 1.18);
+      const orderId = 'VGE-' + Date.now().toString(36).toUpperCase();
+      const order = {
+        _id: orderId, orderId, createdAt: new Date().toISOString(), status: 'Placed',
+        totalAmount: grand,
+        shippingAddress: { receiverName: name, phone, addressLine: address + (document.getElementById('co-city')?.value ? ', ' + document.getElementById('co-city').value : '') + (document.getElementById('co-pin')?.value ? ' - ' + document.getElementById('co-pin').value : '') },
+        items: S.cart.map(c => {
+          const p = MOCK_PRODUCTS.find(x => x._id === c.id);
+          return { product: p, quantity: c.qty, priceAtPurchase: p ? p.price : 0 };
+        })
+      };
+      S.orders.unshift(order);
+      localStorage.setItem('voge_orders', JSON.stringify(S.orders));
+      S.cart = [];
+      syncCounters();
+      toast(`Order confirmed: ${orderId}`, 'success');
+      switchRoute('orders');
+    }
+
+    // ── ORDERS ───────────────────────────────────────────────────────────────
+    function renderOrders() {
+      const root = document.getElementById('orders-log-root');
+      if (!S.user) {
+        root.innerHTML = `<div class="py-20 text-center text-voge-muted text-sm font-light border border-voge-border bg-voge-surface rounded-2xl flex flex-col items-center gap-4">
+          <svg class="w-10 h-10 text-voge-border" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+          Sign in to view your order history.
+          <button onclick="switchRoute('auth')" class="text-xs uppercase font-bold text-voge-gold tracking-wider">Sign In →</button>
+        </div>`; return;
+      }
+      if (!S.orders.length) {
+        root.innerHTML = `<div class="py-20 text-center text-voge-muted text-sm font-light border border-voge-border bg-voge-surface rounded-2xl">No orders placed yet.</div>`; return;
+      }
+      root.innerHTML = S.orders.map(o => `
+        <div class="bg-voge-surface border border-voge-border rounded-xl p-5 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-voge-gold transition-colors cursor-pointer" onclick="switchRoute('order-detail','${o._id}')">
+          <div>
+            <div class="text-xs uppercase font-bold text-voge-gold tracking-widest">${o.orderId}</div>
+            <div class="text-xs text-voge-muted font-medium mt-0.5">${new Date(o.createdAt).toLocaleDateString('en-IN', {year:'numeric',month:'short',day:'numeric'})} — ${o.items.length} item${o.items.length > 1 ? 's' : ''}</div>
+          </div>
+          <div class="flex items-center gap-4 self-end sm:self-auto">
+            <span class="text-sm font-semibold text-voge-text">${FMT(o.totalAmount)}</span>
+            <span class="bg-voge-surface3 border border-voge-border px-3 py-1 text-[10px] font-bold uppercase rounded text-voge-text tracking-wider">${o.status}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderOrderDetail(id) {
+      const o = S.orders.find(x => x._id === id);
+      const root = document.getElementById('order-tracker-root');
+      if (!o) { root.innerHTML = `<div class="text-center py-10 text-voge-muted text-sm">Order not found.</div>`; return; }
+      const activeIdx = PROGRESSION_MAP.indexOf(o.status);
+      const itemsHtml = o.items.map(node => `
+        <div class="flex items-center gap-3 border-b border-voge-border/50 pb-3">
+          ${node.product ? `<img src="${node.product.imageUrl}" class="w-12 h-12 object-cover rounded-md border border-voge-border flex-shrink-0">` : ''}
+          <div class="flex-grow min-w-0">
+            <div class="text-xs font-medium text-voge-text truncate">${node.product ? node.product.name : 'Unknown'} <span class="text-voge-gold font-bold">×${node.quantity}</span></div>
+            <div class="text-[11px] text-voge-muted">${node.product ? node.product.category : ''}</div>
+          </div>
+          <span class="text-xs font-semibold flex-shrink-0">${FMT(node.priceAtPurchase * node.quantity)}</span>
+        </div>
+      `).join('');
+      root.innerHTML = `
+        <div class="bg-voge-surface border border-voge-border rounded-2xl p-6 sm:p-8 shadow-premium flex flex-col gap-6">
+          <div class="flex justify-between items-baseline border-b border-voge-border pb-4">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-widest text-voge-gold">Order Tracking</div>
+              <h3 class="font-serif text-2xl font-medium mt-0.5">${o.orderId}</h3>
+            </div>
+            <span class="text-xs text-voge-muted">${new Date(o.createdAt).toLocaleDateString('en-IN')}</span>
+          </div>
+          <div>
+            <h4 class="text-xs uppercase font-bold tracking-wider text-voge-muted mb-3">Items</h4>
+            <div class="flex flex-col gap-3">${itemsHtml}</div>
+            <div class="flex justify-between text-sm font-bold text-voge-text pt-3 border-t border-voge-border mt-3"><span>Grand Total</span><span>${FMT(o.totalAmount)}</span></div>
+          </div>
+          <div>
+            <h4 class="text-xs uppercase font-bold tracking-wider text-voge-muted mb-4">Delivery Status</h4>
+            <div class="grid grid-cols-4 gap-2 relative">
+              <div class="absolute top-3.5 left-[12.5%] right-[12.5%] h-px bg-voge-border z-0"></div>
+              ${PROGRESSION_MAP.map((step,i) => {
+                const done = i <= activeIdx;
+                return `<div class="text-center flex flex-col items-center gap-2 relative z-10">
+                  <div class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-[10px] border-2 transition-colors ${done ? 'bg-voge-text text-white border-voge-text' : 'bg-voge-bg text-voge-muted border-voge-border'}">
+                    ${done ? '✓' : i + 1}
+                  </div>
+                  <span class="text-[9px] uppercase font-bold tracking-wider ${done ? 'text-voge-text' : 'text-voge-muted'}">${step}</span>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="bg-voge-bg rounded-lg p-4 border border-voge-border text-xs text-voge-muted">
+            <span class="font-bold text-voge-text">Delivering to:</span> ${o.shippingAddress.receiverName}, ${o.shippingAddress.addressLine} · ${o.shippingAddress.phone}
+          </div>
+        </div>
+      `;
+    }
+
+    // ── AUTH ─────────────────────────────────────────────────────────────────
+    function toggleAuthMode(mode) {
+      S.currentAuthMode = mode;
+      const nameField = document.getElementById('auth-field-name');
+      const btn = document.getElementById('auth-submit-btn');
+      const sandbox = document.getElementById('auth-sandbox-tip');
+      if (mode === 'register') {
+        nameField.classList.remove('hidden');
+        btn.textContent = 'Create Account';
+        document.getElementById('auth-tab-register').className = 'flex-1 py-2 text-center border-b-2 border-voge-text text-voge-text font-bold';
+        document.getElementById('auth-tab-login').className = 'flex-1 py-2 text-center text-voge-muted border-b-2 border-transparent';
+        sandbox.classList.add('hidden');
+      } else {
+        nameField.classList.add('hidden');
+        btn.textContent = 'Sign In';
+        document.getElementById('auth-tab-login').className = 'flex-1 py-2 text-center border-b-2 border-voge-text text-voge-text font-bold';
+        document.getElementById('auth-tab-register').className = 'flex-1 py-2 text-center text-voge-muted border-b-2 border-transparent';
+        sandbox.classList.remove('hidden');
+      }
+    }
+
+    function handleAuthSubmit() {
+      const email = document.getElementById('auth-input-email').value.trim();
+      const password = document.getElementById('auth-input-password').value;
+      const name = document.getElementById('auth-input-name').value.trim();
+      if (S.currentAuthMode === 'login') {
+        if (email === 'demo@voge.in' && password === 'password') {
+          S.user = { name: 'Arjun Sharma', email };
+          S.token = 'demo-token-' + Date.now();
+          localStorage.setItem('voge_user', JSON.stringify(S.user));
+          localStorage.setItem('voge_token', S.token);
+          toast(`Welcome back, ${S.user.name}`, 'success');
+          evalAuthState(); switchRoute('home');
+        } else { toast('Invalid credentials. Try demo@voge.in / password', 'error'); }
+      } else {
+        if (!name || !email || !password) { toast('Please fill all fields', 'error'); return; }
+        if (password.length < 8) { toast('Password must be at least 8 characters', 'error'); return; }
+        S.user = { name, email };
+        S.token = 'user-token-' + Date.now();
+        localStorage.setItem('voge_user', JSON.stringify(S.user));
+        localStorage.setItem('voge_token', S.token);
+        toast(`Account created. Welcome, ${name}!`, 'success');
+        evalAuthState(); switchRoute('home');
+      }
+    }
+
+    function evalAuthState() {
+      const unlocked = document.getElementById('auth-unlocked-state');
+      const locked = document.getElementById('auth-locked-state');
+      if (S.user && S.token) {
+        locked.classList.add('hidden'); unlocked.classList.remove('hidden');
+        document.getElementById('auth-display-name').textContent = S.user.name;
+        document.getElementById('auth-display-email').textContent = S.user.email;
+        document.getElementById('auth-avatar').textContent = S.user.name.charAt(0).toUpperCase();
+      } else {
+        unlocked.classList.add('hidden'); locked.classList.remove('hidden');
+      }
+    }
+
+    function executeSignOut() {
+      S.user = null; S.token = null;
+      localStorage.removeItem('voge_user'); localStorage.removeItem('voge_token');
+      toast('Session cleared. See you soon.', 'info');
+      evalAuthState(); switchRoute('home');
+    }
+
+    // ── BOOT ─────────────────────────────────────────────────────────────────
+    syncCounters();
+    switchRoute('home');
+  </script>
+</body>
+</html>
+
